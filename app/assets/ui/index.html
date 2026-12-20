@@ -132,12 +132,20 @@
     <label class="alan">Hedef dil</label>
     <select id="a_dil"></select>
 
-    <label class="alan">Ses tarifi (İngilizce, VoxCPM2 ses tasarımı)</label>
+    <label class="alan">Ses tarifi (İngilizce, VoxCPM2 ses tasarımı) — "Her karaktere farklı ses" kapalıyken geçerli</label>
     <textarea id="a_tarifi" spellcheck="false"></textarea>
 
     <label class="alan">En yüksek sıkıştırma hızı (atempo, 1.00 – 1.60)</label>
     <input id="a_maksHiz" type="number" min="1" max="1.6" step="0.05">
 
+    <div class="anahtar">
+      <div><div>Her karaktere farklı ses</div><div class="aciklama">Konuşmacılar ses perdesinden ayrılır, her birine ayrı ses verilir</div></div>
+      <input id="a_karakter" type="checkbox">
+    </div>
+    <div class="anahtar">
+      <div><div>Cinsiyete göre seslendir</div><div class="aciklama">Kadın konuşmacıya kadın, erkek konuşmacıya erkek sesi</div></div>
+      <input id="a_cinsiyet" type="checkbox">
+    </div>
     <div class="anahtar">
       <div><div>Arka planı koru</div><div class="aciklama">Konuşma ayıklanır, müzik ve efektler kalır (MDX-Net)</div></div>
       <input id="a_arkaPlan" type="checkbox">
@@ -218,6 +226,8 @@ function yukle(){
   if (document.activeElement !== $('a_iplik')) $('a_iplik').value = a.iplik;
   dilleriDoldur(a.dil);
   $('a_arkaPlan').checked = a.arkaPlan === '1';
+  $('a_karakter').checked = a.karakter === '1';
+  $('a_cinsiyet').checked = a.cinsiyet === '1';
   $('a_hizli').checked = a.hizli === '1';
   $('a_gpu').checked = a.gpu === '1';
   // model
@@ -264,6 +274,7 @@ function ayarBagla(id, anahtar, tur){
 ayarBagla('a_api','api'); ayarBagla('a_url','url'); ayarBagla('a_dil','dil');
 ayarBagla('a_tarifi','tarifi'); ayarBagla('a_maksHiz','maksHiz'); ayarBagla('a_iplik','iplik');
 ayarBagla('a_arkaPlan','arkaPlan','onay'); ayarBagla('a_hizli','hizli','onay'); ayarBagla('a_gpu','gpu','onay');
+ayarBagla('a_karakter','karakter','onay'); ayarBagla('a_cinsiyet','cinsiyet','onay');
 
 /* ------------------------------------------------------------------ Java → JS */
 function logEkle(metin){
@@ -277,7 +288,8 @@ function logEkle(metin){
 }
 
 const ASAMA_AD = {ses:'Ses çözülüyor', altyazi:'Altyazı okunuyor', tts:'Seslendirme (VoxCPM2)',
-  plan:'Zamanlama', ayirma:'Arka plan ayrılıyor (MDX)', karisim:'Karışım', birlestir:'Video birleştiriliyor'};
+  plan:'Zamanlama', ayirma:'Arka plan ayrılıyor (MDX)', konusmaci:'Konuşmacılar',
+  karisim:'Karışım', birlestir:'Video birleştiriliyor'};
 
 window.__d = {
   olay(tur, veri){

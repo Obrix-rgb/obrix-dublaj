@@ -1,11 +1,11 @@
 {
   "surum": 1,
-  "kod": 10001,
-  "ad": "1.0.1",
-  "url": "https://github.com/Obrix-rgb/obrix-dublaj/releases/download/v1.0.1/ObrixDublaj-1.0.1.apk",
-  "sha256": "1753b3badd22d8004f9c651afd0d00c99d8fb1da090d0cfcf707254b9c56a21c",
+  "kod": 10002,
+  "ad": "1.0.2",
+  "url": "https://github.com/Obrix-rgb/obrix-dublaj/releases/download/v1.0.2/ObrixDublaj-1.0.2.apk",
+  "sha256": "bfb84ca681020bea66e5f645b9a6e03066246ff56bd048f3a8f7f7709638e569",
   "zorunlu": true,
   "yayin": "2026-12-20",
-  "notlar": "• DÜZELTME: SRT ayrıştırıcı Android'de 'Syntax error in regexp pattern near index 8' hatasıyla çöküyordu (ICU regex'te kaçışsız '}' sorunu). Artık {…} etiketleri güvenle temizlenir.\n• [müzik], [kahkaha], [applause] gibi konuşulmayan etiketler TTS'e gönderilmez; [müziğin] gibi kelimeler korunur.\n• SRT testi eklendi (943 cue → 407 grup).",
-  "imza": "MEUCIA0DfZe6cAQXUHr/0FBbajF2m870P7g1kkviRHKV9OGsAiEAqtIreSRNaXRXRw3QPZFRGG85lApKiDowV4MrIEjrJBE="
+  "notlar": "• DÜZELTME: 1.0.1'de ayırma adımı başlarken 'NoClassDefFoundError: ai/onnxruntime/OrtEnvironment' hatası veriyordu — ONNX Runtime sınıfları APK'nın dex'ine konmamıştı. Artık dex'e dahil (derleme kapısıyla doğrulanıyor).\n• YENİ: Her karaktere farklı ses. Konuşmacılar cümlelerin ses perdesinden (F0 otokorelasyon), parlaklık ve seslilik oranından çıkarılıp kümelenir (k-ortalamalar + siluet; en çok 4 konuşmacı); her kümeye ayrı VoxCPM2 ses tasarımı ve ayrı tohum verilir.\n• YENİ: Cinsiyete göre seslendirme — kümenin medyan F0'ı ≥165 Hz ise kadın, değilse erkek sesi (Ayarlar'da kapatılabilir).\n• Ayarlar'a iki anahtar eklendi: 'Her karaktere farklı ses' ve 'Cinsiyete göre seslendir'. Kapatılırsa eski tek-ses davranışı (Ses tarifi) geçerli.\n• Ayırma artık TTS'ten önce yapılıyor (konuşmacı analizi temiz konuşma sesi kullanır). Ses ataması değişince eski TTS önbelleği otomatik silinir.\n• Arka plan/efekt koruma aynı: MDX-Net enstrümantal zemin + dublaj, konuşurken −3 dB ducking, video akışı kopyalanır.",
+  "imza": "MEUCIQDZyfRfsz0eLRReFdIRasHJxKJUaDZITXVY3veqN67HrQIgAtAJ6GcjmJ0t7/hziQekeHj0I3xVC0CaisFqtDr/XQs="
 }

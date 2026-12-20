@@ -48,6 +48,9 @@ public final class Dublaj {
         public String apiAnahtar = "";
         public String model = "voxcpm2";
         public String sesTarifi = "A clear, warm, natural adult male voice, engaging narrator for a dubbing.";
+        public String dilEki = "";       // " The speaker talks in Turkish." gibi dil eki
+        public boolean karakterSesi = true; // her konuşmacıya ayrı ses (tarif + tohum)
+        public boolean cinsiyet = true;    // F0'a göre kadın/erkek sesi
         public double maksHiz = 1.30;
         public boolean arkaPlanKoru = true;
         public boolean hizliAyirma = true;
@@ -114,9 +117,73 @@ public final class Dublaj {
         sonuc.grupSayisi = n;
         ilerle(o, "altyazi", 19, cues.size() + " altyazı satırı → " + n + " cümle grubu");
 
-        // ------------------------------------------------------------ 3) TTS
+        // ------------------------------------------------------------ 3) ayırma (arka planı koru)
+        // Konuşmacı analizi temiz "konuşma" sinyali istediği için ayırma TTS'ten önce yapılır.
+        String zeminYol = new File(is, "zemin.wav").getAbsolutePath();
+        if (a.arkaPlanKoru) {
+            ilerle(o, "ayirma", 20, "Arka plan ayrılıyor (MDX-Net)… model yükleniyor");
+            List<double[]> bolgeler = bolgeler(cues, a.hizliAyirma, sure);
+            double toplamOrnek = 0;
+            for (double[] b : bolgeler) toplamOrnek += (b[1] - b[0]) * SR;
+            try (PcmDosya ses = PcmDosya.ac(sesYol);
+                 PcmDosya zemin = PcmDosya.olustur(zeminYol, SR, 2, L);
+                 Mdx mdx = Mdx.ac(new File(a.modelYolu), a.gpuDene, a.iplik)) {
+                long konum = 0;
+                final double[] islenen = {0};
+                for (double[] b : bolgeler) {
+                    long a0 = Math.max(0, Math.round(b[0] * SR));
+                    long b0 = Math.min(L, Math.round(b[1] * SR));
+                    if (b0 <= a0) continue;
+                    PcmDosya.kopyala(ses, konum, a0, zemin, konum);
+                    bolgeAyir(mdx, ses, zemin, a0, b0, bolgeler.size() > 1 || (a0 > 0 || b0 < L),
+                            islenen, toplamOrnek, o);
+                    konum = b0;
+                }
+                PcmDosya.kopyala(ses, konum, L, zemin, konum);
+            }
+            if (o.iptalMi()) throw new Iptal();
+            ilerle(o, "ayirma", 54, "Arka plan ayrıldı");
+        } else {
+            ilerle(o, "ayirma", 54, "Arka plan korunmuyor (yalnız dublaj sesi)");
+        }
+        if (o.iptalMi()) throw new Iptal();
+
+        // ------------------------------------------------------------ 4) konuşmacılar + cinsiyet
+        ilerle(o, "konusmaci", 55, "Konuşmacılar ve cinsiyetler belirleniyor…");
+        Konusmacilar.Sonuc ks;
+        try (PcmDosya sesD = PcmDosya.ac(sesYol);
+             PcmDosya zeminD = a.arkaPlanKoru ? PcmDosya.ac(zeminYol) : null) {
+            ks = Konusmacilar.analiz(sesD, zeminD, gruplar, a.cinsiyet, a.karakterSesi, sure);
+        }
+        ilerle(o, "konusmaci", 57, ks.ozet);
+        if (o.iptalMi()) throw new Iptal();
+
+        // ------------------------------------------------------------ 5) TTS
         String[] stem = new String[n];
         for (int i = 0; i < n; i++) stem[i] = new File(ttsKlasor, String.format("g%04d.wav", i)).getAbsolutePath();
+
+        // Ses ataması (konuşmacı → tarif + tohum) degiştiyse eski TTS önbelleği geçersizdir.
+        StringBuilder imzaS = new StringBuilder();
+        for (int i = 0; i < n; i++) {
+            int ki = Math.max(0, Math.min(ks.konusmaci[i], ks.sayi - 1));
+            imzaS.append(ki).append(':').append(ks.tohum[ki]).append(';');
+        }
+        imzaS.append('|').append(a.sesTarifi).append('|').append(a.karakterSesi).append(a.cinsiyet);
+        String sesImza = Kripto.sha256Hex(imzaS.toString());
+        File imzaDosya = new File(ttsKlasor, ".imza");
+        String eskiImza = "";
+        if (imzaDosya.isFile()) {
+            try {
+                eskiImza = new String(Files.readAllBytes(imzaDosya.toPath()), StandardCharsets.UTF_8).trim();
+            } catch (Exception ignored) {
+            }
+        }
+        if (!sesImza.equals(eskiImza)) {
+            File[] eski = ttsKlasor.listFiles();
+            if (eski != null) for (File f : eski) if (f.getName().startsWith("g")) f.delete();
+            Files.write(imzaDosya.toPath(), sesImza.getBytes(StandardCharsets.UTF_8));
+            ilerle(o, "tts", 57, "Ses ataması değişti — eski seslendirme önbelleği temizlendi");
+        }
 
         final AtomicInteger bitti = new AtomicInteger();
         final AtomicInteger hatali = new AtomicInteger();
@@ -135,10 +202,15 @@ public final class Dublaj {
                     return;
                 }
                 Exception son = null;
+                final int ki = Math.max(0, Math.min(ks.konusmaci[gi], ks.sayi - 1));
+                String tarif = a.karakterSesi ? ks.tarif[ki] : a.sesTarifi;
+                if (a.dilEki != null && !a.dilEki.isEmpty()) tarif = tarif + a.dilEki;
+                final String tarifSon = tarif;
+                final int tohum = a.karakterSesi ? ks.tohum[ki] : 42;
                 for (int d = 0; d < 3; d++) {
                     if (o.iptalMi()) return;
                     try {
-                        byte[] ses = ttsIstek(a, gruplar.get(gi).metin);
+                        byte[] ses = ttsIstek(a, gruplar.get(gi).metin, tarifSon, tohum);
                         Wav.Ses s = Wav.oku(ses);
                         float[] mono = monola(s);
                         float[] c = Resample.cevir(mono, s.sr, SR);
@@ -165,7 +237,7 @@ public final class Dublaj {
                 havuz.shutdownNow();
                 throw new Iptal();
             }
-            ilerle(o, "tts", 20 + 28 * bitti.get() / n,
+            ilerle(o, "tts", 58 + 21 * bitti.get() / n,
                     "Seslendiriliyor… " + bitti.get() + "/" + n + (hatali.get() > 0 ? " (" + hatali.get() + " hata)" : ""));
         }
         if (o.iptalMi()) throw new Iptal();
@@ -174,10 +246,10 @@ public final class Dublaj {
             throw new Exception("TTS yarıda kaldı: " + yarim + " grup seslendirilemedi (" + (hatalar.isEmpty() ? "ağ?" : hatalar.get(0)) + ")");
         }
         sonuc.hataliGrup = hatali.get();
-        ilerle(o, "tts", 48, "Seslendirme tamam: " + (n - hatali.get()) + "/" + n + " grup" + (hatali.get() > 0 ? " (" + hatali.get() + " hata atlandı)" : ""));
+        ilerle(o, "tts", 79, "Seslendirme tamam: " + (n - hatali.get()) + "/" + n + " grup" + (hatali.get() > 0 ? " (" + hatali.get() + " hata atlandı)" : ""));
 
-        // ------------------------------------------------------------ 4) plan + atempo + seviye
-        ilerle(o, "plan", 49, "Zamanlama planı hazırlanıyor…");
+        // ------------------------------------------------------------ 6) plan + atempo + seviye
+        ilerle(o, "plan", 80, "Zamanlama planı hazırlanıyor…");
         double[][] plan = new double[n][];  // {st, dd}  (st<0 = atla)
         double imlec = 0;
         int hizlandirilan = 0;
@@ -218,69 +290,39 @@ public final class Dublaj {
             double dd = sureOf(yol);
             plan[i] = new double[]{st, dd};
             imlec = st + dd;
-            if ((i % 25) == 0) ilerle(o, "plan", 49, "Zamanlama planı… " + (i + 1) + "/" + n);
+            if ((i % 25) == 0) ilerle(o, "plan", 80, "Zamanlama planı… " + (i + 1) + "/" + n);
         }
-        ilerle(o, "plan", 53, "Plan hazır (" + hizlandirilan + " grup hızlandırıldı)");
+        ilerle(o, "plan", 85, "Plan hazır (" + hizlandirilan + " grup hızlandırıldı)");
 
-        // ------------------------------------------------------------ 5) ayırma (arka planı koru)
-        String zeminYol = new File(is, "zemin.wav").getAbsolutePath();
-        if (a.arkaPlanKoru) {
-            ilerle(o, "ayirma", 54, "Arka plan ayrılıyor (MDX-Net)… model yükleniyor");
-            List<double[]> bolgeler = bolgeler(cues, a.hizliAyirma, sure);
-            double toplamOrnek = 0;
-            for (double[] b : bolgeler) toplamOrnek += (b[1] - b[0]) * SR;
-            try (PcmDosya ses = PcmDosya.ac(sesYol);
-                 PcmDosya zemin = PcmDosya.olustur(zeminYol, SR, 2, L);
-                 Mdx mdx = Mdx.ac(new File(a.modelYolu), a.gpuDene, a.iplik)) {
-                long konum = 0;
-                final double[] islenen = {0};
-                for (double[] b : bolgeler) {
-                    long a0 = Math.max(0, Math.round(b[0] * SR));
-                    long b0 = Math.min(L, Math.round(b[1] * SR));
-                    if (b0 <= a0) continue;
-                    PcmDosya.kopyala(ses, konum, a0, zemin, konum);
-                    bolgeAyir(mdx, ses, zemin, a0, b0, bolgeler.size() > 1 || (a0 > 0 || b0 < L),
-                            islenen, toplamOrnek, o);
-                    konum = b0;
-                }
-                PcmDosya.kopyala(ses, konum, L, zemin, konum);
-            }
-            if (o.iptalMi()) throw new Iptal();
-            ilerle(o, "ayirma", 88, "Arka plan ayrıldı");
-        } else {
-            ilerle(o, "ayirma", 88, "Arka plan korunmuyor (yalnız dublaj sesi)");
-        }
-        if (o.iptalMi()) throw new Iptal();
-
-        // ------------------------------------------------------------ 6) karışım
+        // ------------------------------------------------------------ 7) karışım
         String karisimYol = new File(is, "karisim.wav").getAbsolutePath();
-        ilerle(o, "karisim", 89, "Karışım hazırlanıyor…");
+        ilerle(o, "karisim", 86, "Karışım hazırlanıyor…");
         float tepe = karis(a.arkaPlanKoru ? zeminYol : null, gruplar, plan, stem, karisimYol, L, o,
-                new int[]{89}, new int[]{96});
+                new int[]{86}, new int[]{96});
         if (o.iptalMi()) throw new Iptal();
         ilerle(o, "karisim", 96, "Karışım hazır (tepe " + String.format("%.2f", tepe) + ")");
 
-        // ------------------------------------------------------------ 7) birleştir
+        // ------------------------------------------------------------ 8) birleştir
         ilerle(o, "birlestir", 97, "Video birleştiriliyor (görüntü kopyalanıyor)…");
         p.birlestir(medya, karisimYol, a.ciktiMp4, o);
         if (o.iptalMi()) throw new Iptal();
         ilerle(o, "birlestir", 100, "Dublajlı video hazır");
         sonuc.ciktiMp4 = a.ciktiMp4;
         sonuc.sureSaniye = sure;
-        sonuc.not = "MDX: " + (a.arkaPlanKoru ? "açık" : "kapalı") + " · " + n + " grup";
+        sonuc.not = "MDX: " + (a.arkaPlanKoru ? "açık" : "kapalı") + " · " + n + " grup · " + ks.ozet;
         return sonuc;
     }
 
     // ================================================================ TTS
-    static byte[] ttsIstek(Ayarlar a, String metin) throws IOException {
+    static byte[] ttsIstek(Ayarlar a, String metin, String tarif, int tohum) throws IOException {
         String govde = Json.yaz(Json.nesne(
                 "model", a.model,
                 "input", metin,
                 "voice", "default",
                 "response_format", "wav",
                 "speed", 1.0,
-                "instructions", a.sesTarifi,
-                "seed", 42));
+                "instructions", tarif,
+                "seed", tohum));
         HttpURLConnection c = (HttpURLConnection) new URL(a.apiUrl).openConnection();
         c.setConnectTimeout(30000);
         c.setReadTimeout(300000);

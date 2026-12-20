@@ -26,7 +26,7 @@ public class DublajTesti {
         String video = args[0], srt = args[1], isKlasor = args[2], cikti = args[3];
         Dublaj.Ayarlar ay = new Dublaj.Ayarlar();
         ay.apiAnahtar = new String(Files.readAllBytes(Paths.get(System.getProperty("user.home"), ".config", "evren_key"))).trim();
-        ay.modelYolu = "/home/agora/dublaj/mdx/UVR-MDX-NET-Inst_HQ_3.onnx";
+        ay.modelYolu = System.getProperty("model", "yap/model/mdx.onnx");
         ay.isKlasoru = isKlasor;
         ay.ciktiMp4 = cikti;
         ay.iplik = 4;

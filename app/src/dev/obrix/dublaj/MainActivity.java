@@ -147,6 +147,8 @@ public final class MainActivity extends Activity {
         a.put("api", kasa.ayar("api", ""));
         a.put("url", kasa.ayar("url", "https://evren-llmapi.ssyz.org.tr/v1/audio/speech"));
         a.put("dil", kasa.ayar("dil", "Türkçe"));
+        a.put("karakter", kasa.ayar("karakter", "1"));
+        a.put("cinsiyet", kasa.ayar("cinsiyet", "1"));
         a.put("tarifi", kasa.ayar("tarifi", "A clear, warm, natural adult male voice, engaging narrator for a dubbing."));
         a.put("maksHiz", kasa.ayar("maksHiz", "1.30"));
         a.put("arkaPlan", kasa.ayar("arkaPlan", "1"));
@@ -223,7 +225,9 @@ public final class MainActivity extends Activity {
         a.model = "voxcpm2";
         String dil = kasa.ayar("dil", "Türkçe");
         a.sesTarifi = kasa.ayar("tarifi", a.sesTarifi);
-        if (!dil.isEmpty() && !"Yok".equals(dil)) a.sesTarifi = a.sesTarifi + " The speaker talks in " + dil + ".";
+        a.dilEki = (dil.isEmpty() || "Yok".equals(dil)) ? "" : " The speaker talks in " + dil + ".";
+        a.karakterSesi = "1".equals(kasa.ayar("karakter", "1"));
+        a.cinsiyet = "1".equals(kasa.ayar("cinsiyet", "1"));
         try {
             a.maksHiz = Double.parseDouble(kasa.ayar("maksHiz", "1.30"));
         } catch (Exception ignored) {

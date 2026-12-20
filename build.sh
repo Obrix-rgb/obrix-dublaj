@@ -67,9 +67,15 @@ done
 
 echo "==> d8 (dex)"
 find yap/classes -name '*.class' > yap/siniflar.txt
+echo yap/ort/classes.jar >> yap/siniflar.txt
 java -cp "$R8_JAR" com.android.tools.r8.D8 \
   --release --lib "$ANDROID_JAR" --min-api 29 \
   --output yap/dex @yap/siniflar.txt > yap/d8.log 2>&1 || { tail -20 yap/d8.log; exit 1; }
+# kapı: ONNX Runtime sınıfları dex'e girmiş olmalı (yoksa cihazda NoClassDefFoundError)
+if ! strings yap/dex/*.dex | grep -q 'Lai/onnxruntime/OrtEnvironment;'; then
+  echo "!! dex içinde ai.onnxruntime sınıfları yok"
+  exit 1
+fi
 ls -la yap/dex/classes.dex
 
 echo "==> paketle"
