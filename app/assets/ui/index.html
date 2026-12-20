@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0B1220">
+<title>Obrix Dublaj</title>
+<style>
+  :root{
+    --zemin:#0B1220; --kart:#131C2E; --kart2:#1A2740; --cizgi:#243350;
+    --yazi:#E8EEF9; --soluk:#8FA3C4; --turuncu:#F59E0B; --turuncu2:#FBBF24;
+    --yesil:#22C55E; --kirmizi:#EF4444; --mavi:#38BDF8;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--zemin);color:var(--yazi);
+    font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;font-size:15px;line-height:1.45}
+  body{padding:0 0 96px 0}
+  header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,#0B1220 70%,rgba(11,18,32,.85));
+    padding:14px 16px 10px;border-bottom:1px solid var(--cizgi);display:flex;align-items:center;gap:10px}
+  header h1{font-size:19px;margin:0;font-weight:700;letter-spacing:.2px}
+  header .surum{margin-left:auto;color:var(--soluk);font-size:12px}
+  .logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#F59E0B,#EF4444);
+    display:flex;align-items:center;justify-content:center;font-size:19px}
+  main{padding:14px 14px 0}
+  .kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:14px;padding:14px;margin-bottom:12px}
+  .kart h2{font-size:13px;text-transform:uppercase;letter-spacing:.9px;color:var(--soluk);margin:0 0 10px;font-weight:700}
+  .satir{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(36,51,80,.55)}
+  .satir:last-child{border-bottom:none}
+  .satir .etiket{color:var(--soluk);font-size:13px;flex:0 0 108px}
+  .satir .deger{flex:1;min-width:0;word-break:break-word}
+  .dosya{display:flex;flex-direction:column;gap:3px}
+  .dosya b{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dosya span{color:var(--soluk);font-size:12px}
+  button{font:inherit;border:none;border-radius:11px;padding:12px 16px;font-weight:600;
+    background:var(--kart2);color:var(--yazi);border:1px solid var(--cizgi);cursor:pointer}
+  button:active{transform:scale(.985)}
+  button.birincil{background:linear-gradient(135deg,#F59E0B,#F97316);color:#1A1206;border:none}
+  button.kucuk{padding:8px 12px;font-size:13px;border-radius:9px}
+  button.tehlike{background:#3A1414;border-color:#7F1D1D;color:#FCA5A5}
+  button:disabled{opacity:.45}
+  .tam{width:100%;margin-top:8px;font-size:16px;padding:15px}
+  input,select,textarea{font:inherit;width:100%;background:#0E1626;color:var(--yazi);
+    border:1px solid var(--cizgi);border-radius:10px;padding:11px 12px;outline:none}
+  input:focus,select:focus,textarea:focus{border-color:var(--turuncu)}
+  textarea{min-height:74px;resize:vertical}
+  label.alan{display:block;margin-top:10px;font-size:12px;color:var(--soluk)}
+  label.alan:first-child{margin-top:0}
+  .anahtar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;
+    border-bottom:1px solid rgba(36,51,80,.55)}
+  .anahtar:last-child{border-bottom:none}
+  .anahtar .aciklama{font-size:12px;color:var(--soluk);margin-top:2px}
+  .anahtar input{width:22px;height:22px;accent-color:var(--turuncu)}
+  .cubuk{height:9px;background:#0E1626;border-radius:99px;overflow:hidden;border:1px solid var(--cizgi)}
+  .cubuk > div{height:100%;width:0;background:linear-gradient(90deg,#F59E0B,#FBBF24);transition:width .3s}
+  #log{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--soluk);
+    max-height:180px;overflow-y:auto;white-space:pre-wrap;line-height:1.5}
+  .gizli{display:none !important}
+  .etiket-rozet{font-size:11px;padding:2px 8px;border-radius:99px;background:#0E1626;border:1px solid var(--cizgi);color:var(--soluk)}
+  .etiket-rozet.tamam{color:#86EFAC;border-color:#14532D;background:#052E16}
+  .etiket-rozet.yok{color:#FCD34D;border-color:#78350F;background:#2A1A05}
+  .alt-cubuk{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+    background:linear-gradient(0deg,#0B1220 75%,rgba(11,18,32,0));display:flex;gap:10px;z-index:6}
+  .alt-cubuk button{flex:1}
+  /* güncelleme kapısı */
+  #kapi{position:fixed;inset:0;z-index:50;background:rgba(5,9,17,.97);display:flex;flex-direction:column;
+    align-items:center;justify-content:center;padding:26px;text-align:center}
+  #kapi h2{font-size:21px;margin:14px 0 6px}
+  #kapi p{color:var(--soluk);font-size:14px;max-width:360px}
+  #kapi .notlar{text-align:left;background:var(--kart);border:1px solid var(--cizgi);border-radius:12px;
+    padding:12px 14px;font-size:13px;color:var(--yazi);max-width:420px;width:100%;margin:14px 0;max-height:200px;overflow:auto}
+  .isaret{width:64px;height:64px;border-radius:50%;background:#2A1A05;border:2px solid #78350F;
+    display:flex;align-items:center;justify-content:center;font-size:30px}
+  .durum-kutu{border-radius:12px;padding:12px 14px;font-size:13px;margin-top:10px;border:1px solid var(--cizgi);background:#0E1626}
+  .durum-kutu.tamam{border-color:#14532D;background:#052E16;color:#BBF7D0}
+  .durum-kutu.hata{border-color:#7F1D1D;background:#2A0A0A;color:#FECACA}
+  .dugme-satir{display:flex;gap:8px;margin-top:10px}
+  .dugme-satir button{flex:1}
+  .ipucu{font-size:12px;color:var(--soluk);margin-top:8px}
+  .yuzde-yazi{display:flex;justify-content:space-between;font-size:12px;color:var(--soluk);margin-bottom:6px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🎙</div>
+  <h1>Obrix Dublaj</h1>
+  <span class="surum" id="surum">—</span>
+</header>
+
+<main>
+  <!-- ============ dosyalar ============ -->
+  <section class="kart">
+    <h2>1 · Girdiler</h2>
+    <div class="satir">
+      <div class="dosya" style="flex:1">
+        <b id="videoAd">Video seçilmedi</b>
+        <span id="videoEk">MP4 / MKV / WEBM</span>
+      </div>
+      <button class="kucuk" onclick="Dublaj.videoSec()">Seç</button>
+    </div>
+    <div class="satir">
+      <div class="dosya" style="flex:1">
+        <b id="srtAd">Altyazı (.srt) seçilmedi</b>
+        <span id="srtEk">Hedef dile çevrilmiş altyazı</span>
+      </div>
+      <button class="kucuk" onclick="Dublaj.altyaziSec()">Seç</button>
+    </div>
+  </section>
+
+  <!-- ============ ilerleme ============ -->
+  <section class="kart" id="ilerlemeKart">
+    <h2>2 · Dublaj</h2>
+    <div class="yuzde-yazi"><span id="asamaYazi">Hazır</span><span id="yuzdeYazi">0%</span></div>
+    <div class="cubuk"><div id="cubukDolgu"></div></div>
+    <div id="log" style="margin-top:10px"></div>
+    <div class="dugme-satir">
+      <button class="tehlike kucuk" id="iptalBtn" onclick="Dublaj.iptal()" disabled>İptal</button>
+      <button class="kucuk" id="acBtn" onclick="Dublaj.sonucuAc()" disabled>Videoyu aç</button>
+    </div>
+  </section>
+
+  <!-- ============ ayarlar ============ -->
+  <section class="kart">
+    <h2>3 · Ayarlar</h2>
+
+    <label class="alan">Evren.ai API anahtarı (cihazda saklanır, koda gömülü değildir)</label>
+    <input id="a_api" type="password" placeholder="sk-…" autocomplete="off" spellcheck="false">
+
+    <label class="alan">API adresi</label>
+    <input id="a_url" type="url" spellcheck="false">
+
+    <label class="alan">Hedef dil</label>
+    <select id="a_dil"></select>
+
+    <label class="alan">Ses tarifi (İngilizce, VoxCPM2 ses tasarımı)</label>
+    <textarea id="a_tarifi" spellcheck="false"></textarea>
+
+    <label class="alan">En yüksek sıkıştırma hızı (atempo, 1.00 – 1.60)</label>
+    <input id="a_maksHiz" type="number" min="1" max="1.6" step="0.05">
+
+    <div class="anahtar">
+      <div><div>Arka planı koru</div><div class="aciklama">Konuşma ayıklanır, müzik ve efektler kalır (MDX-Net)</div></div>
+      <input id="a_arkaPlan" type="checkbox">
+    </div>
+    <div class="anahtar">
+      <div><div>Hızlı ayırma</div><div class="aciklama">Yalnız konuşma bölgelerini ayır — çok daha hızlı</div></div>
+      <input id="a_hizli" type="checkbox">
+    </div>
+    <div class="anahtar">
+      <div><div>GPU / NNAPI hızlandırma</div><div class="aciklama">Cihaz destekliyorsa ayırma hızlanır; değilse CPU</div></div>
+      <input id="a_gpu" type="checkbox">
+    </div>
+    <div class="anahtar">
+      <div><div>İş parçacığı sayısı</div><div class="aciklama">0 = otomatik (en çok 4)</div></div>
+      <input id="a_iplik" type="number" min="0" max="8" step="1" style="width:84px">
+    </div>
+
+    <div class="satir" style="margin-top:6px">
+      <div style="flex:1">
+        <div>Ayrım modeli <span id="modelRozet" class="etiket-rozet yok">yok</span></div>
+        <div class="aciklama" style="font-size:12px;color:var(--soluk)">UVR-MDX-NET-Inst_HQ_3 · 67 MB · SHA-256 doğrulamalı</div>
+      </div>
+      <button class="kucuk" id="modelBtn" onclick="Dublaj.modelIndir()">İndir</button>
+    </div>
+    <div class="cubuk gizli" id="modelCubuk" style="margin-top:8px"><div id="modelDolgu"></div></div>
+    <div class="ipucu" id="modelYazi"></div>
+
+    <div class="dugme-satir">
+      <button class="kucuk" onclick="Dublaj.gecmisiTemizle()">Geçici dosyaları temizle</button>
+      <button class="kucuk" onclick="Dublaj.guncellemeKontrol()">Güncelleme denetle</button>
+    </div>
+  </section>
+</main>
+
+<div class="alt-cubuk">
+  <button class="birincil tam" id="baslaBtn" onclick="Dublaj.baslat()">Dublajı başlat</button>
+</div>
+
+<!-- ============ güncelleme kapısı (kapatılamaz) ============ -->
+<div id="kapi" class="gizli">
+  <div class="isaret">⬆</div>
+  <h2>GÜNCELLEME GEREKLİ</h2>
+  <p id="kapiAlt">Bu sürüm artık kullanılamaz. Yeni sürümü indirip kurmalısın.</p>
+  <div class="notlar" id="kapiNotlar"></div>
+  <button class="birincil tam" id="kapiIndir" onclick="Dublaj.guncellemeIndir()">İndir (tarayıcıda açılır)</button>
+  <p class="ipucu" style="margin-top:12px">APK tarayıcıda iner; kurulumu sen yaparsın. Kurduktan sonra bu ekran kalkar.</p>
+</div>
+
+<script>
+/* ------------------------------------------------------------------ durum */
+let B = null;           // bilgi() çıktısı
+let loglar = [];
+
+const DILLER = ["Türkçe","İngilizce","Almanca","Fransızca","İspanyolca","İtalyanca","Portekizca","Rusça","Arapça",
+  "Çince","Japonca","Korece","Hollandaca","İsveççe","Norveççe","Danca","Fince","Lehçe","Yunanca","İbranice",
+  "Hintçe","Endonezce","Malayca","Tayca","Vietnamca","Kamboçyaca","Laoca","Birmanca","Svahili","Filipince"];
+
+const $ = id => document.getElementById(id);
+
+function jsonOku(s){ try { return JSON.parse(s); } catch(e){ return null; } }
+
+function yukle(){
+  const s = Dublaj.bilgi();
+  B = jsonOku(s);
+  if (!B) return;
+  $('surum').textContent = 'v' + B.surum;
+  // dosyalar
+  $('videoAd').textContent = B.video.var ? B.video.ad : 'Video seçilmedi';
+  $('videoEk').textContent = B.video.var ? 'seçildi' : 'MP4 / MKV / WEBM';
+  $('srtAd').textContent = B.srt.var ? B.srt.ad : 'Altyazı (.srt) seçilmedi';
+  $('srtEk').textContent = B.srt.var ? (B.srt.cue + ' zaman satırı') : 'Hedef dile çevrilmiş altyazı';
+  // ayarlar
+  const a = B.ayarlar;
+  if (document.activeElement !== $('a_api')) $('a_api').value = a.api || '';
+  if (document.activeElement !== $('a_url')) $('a_url').value = a.url || '';
+  if (document.activeElement !== $('a_tarifi')) $('a_tarifi').value = a.tarifi || '';
+  if (document.activeElement !== $('a_maksHiz')) $('a_maksHiz').value = a.maksHiz;
+  if (document.activeElement !== $('a_iplik')) $('a_iplik').value = a.iplik;
+  dilleriDoldur(a.dil);
+  $('a_arkaPlan').checked = a.arkaPlan === '1';
+  $('a_hizli').checked = a.hizli === '1';
+  $('a_gpu').checked = a.gpu === '1';
+  // model
+  const hazir = B.model === 'hazir';
+  $('modelRozet').textContent = hazir ? 'hazır' : 'yok';
+  $('modelRozet').className = 'etiket-rozet ' + (hazir ? 'tamam' : 'yok');
+  $('modelBtn').textContent = hazir ? 'Hazır' : 'İndir';
+  $('modelBtn').disabled = hazir;
+  // iş durumu
+  if (B.is.calisiyor) {
+    $('iptalBtn').disabled = false;
+    $('baslaBtn').disabled = true;
+  } else {
+    $('iptalBtn').disabled = true;
+    $('baslaBtn').disabled = false;
+    if (B.is.durum === 'bitti') { $('acBtn').disabled = false; }
+  }
+  // güncelleme kapısı
+  if (B.guncelleme) kapiAc(B.guncelleme);
+}
+
+function dilleriDoldur(secili){
+  const s = $('a_dil');
+  if (!s.dataset.doldu) {
+    DILLER.forEach(d => { const o = document.createElement('option'); o.value = d; o.textContent = d; s.appendChild(o); });
+    const o = document.createElement('option'); o.value = 'Yok'; o.textContent = 'Belirtilmedi'; s.appendChild(o);
+    s.dataset.doldu = '1';
+  }
+  s.value = secili || 'Türkçe';
+}
+
+/* ------------------------------------------------------------------ ayar kaydı */
+function ayarBagla(id, anahtar, tur){
+  const el = $(id);
+  const yaz = () => {
+    let v;
+    if (tur === 'onay') v = el.checked ? '1' : '0';
+    else v = el.value;
+    Dublaj.ayarYaz(anahtar, String(v));
+  };
+  el.addEventListener('change', yaz);
+  if (tur !== 'onay') el.addEventListener('blur', yaz);
+}
+ayarBagla('a_api','api'); ayarBagla('a_url','url'); ayarBagla('a_dil','dil');
+ayarBagla('a_tarifi','tarifi'); ayarBagla('a_maksHiz','maksHiz'); ayarBagla('a_iplik','iplik');
+ayarBagla('a_arkaPlan','arkaPlan','onay'); ayarBagla('a_hizli','hizli','onay'); ayarBagla('a_gpu','gpu','onay');
+
+/* ------------------------------------------------------------------ Java → JS */
+function logEkle(metin){
+  const t = new Date();
+  const damga = String(t.getHours()).padStart(2,'0') + ':' + String(t.getMinutes()).padStart(2,'0') + ':' + String(t.getSeconds()).padStart(2,'0');
+  loglar.push('[' + damga + '] ' + metin);
+  if (loglar.length > 200) loglar = loglar.slice(-200);
+  const l = $('log');
+  l.textContent = loglar.join('\n');
+  l.scrollTop = l.scrollHeight;
+}
+
+const ASAMA_AD = {ses:'Ses çözülüyor', altyazi:'Altyazı okunuyor', tts:'Seslendirme (VoxCPM2)',
+  plan:'Zamanlama', ayirma:'Arka plan ayrılıyor (MDX)', karisim:'Karışım', birlestir:'Video birleştiriliyor'};
+
+window.__d = {
+  olay(tur, veri){
+    if (tur === 'ilerleme') {
+      const y = Math.max(0, Math.min(100, veri.yuzde || 0));
+      $('cubukDolgu').style.width = y + '%';
+      $('yuzdeYazi').textContent = y + '%';
+      $('asamaYazi').textContent = ASAMA_AD[veri.asama] || veri.asama || '';
+      if (veri.metin) logEkle(veri.metin);
+      $('iptalBtn').disabled = false;
+      $('baslaBtn').disabled = true;
+      $('acBtn').disabled = true;
+    } else if (tur === 'durum') {
+      $('baslaBtn').disabled = false;
+      $('iptalBtn').disabled = true;
+      if (veri.durum === 'bitti') {
+        $('cubukDolgu').style.width = '100%';
+        $('yuzdeYazi').textContent = '100%';
+        $('asamaYazi').textContent = 'Bitti';
+        const kayit = veri.kayit || '';
+        if (kayit.indexOf('content:') === 0) {
+          $('acBtn').disabled = false;
+          logEkle('✅ Video Movies/ObrixDublaj klasörüne kaydedildi');
+        } else {
+          logEkle('⚠ ' + kayit);
+        }
+      } else if (veri.durum === 'iptal') {
+        $('asamaYazi').textContent = 'İptal edildi';
+        logEkle('⏹ İptal edildi');
+      } else {
+        $('asamaYazi').textContent = 'Hata';
+        logEkle('❌ ' + veri.mesaj);
+      }
+      yukle();
+    } else if (tur === 'model') {
+      if (!veri) { yukle(); $('modelCubuk').classList.add('gizli'); $('modelYazi').textContent = 'Model hazır ✓'; return; }
+      if (veri.hata) { $('modelYazi').textContent = 'Hata: ' + veri.hata; $('modelCubuk').classList.add('gizli'); return; }
+      $('modelCubuk').classList.remove('gizli');
+      $('modelDolgu').style.width = (veri.yuzde || 0) + '%';
+      $('modelYazi').textContent = veri.metin || '';
+    } else if (tur === 'guncelleme') {
+      if (veri && veri.guncel) { logEkle('Uygulama güncel ✓'); return; }
+      if (veri) kapiAc(veri);
+    } else if (tur === 'mesaj') {
+      logEkle(veri);
+    }
+  },
+  yenile(){ yukle(); },
+  hata(m){ logEkle('❌ ' + m); },
+  geri(){ logEkle('İş sürüyor — önce iptal et'); }
+};
+
+function kapiAc(g){
+  $('kapiAlt').textContent = 'Bu sürüm (v' + (B ? B.surum : '') + ') artık kullanılamaz. Yeni sürüm: v' + g.ad + '. İndirip kurmalısın.';
+  $('kapiNotlar').textContent = g.notlar || '';
+  $('kapi').classList.remove('gizli');
+  document.body.style.overflow = 'hidden';
+}
+
+/* ------------------------------------------------------------------ açılış */
+yukle();
+if (B && B.is.calisiyor) { $('asamaYazi').textContent = 'İş sürüyor…'; $('iptalBtn').disabled = false; $('baslaBtn').disabled = true; }
+setInterval(() => { if (!B || !B.guncelleme) { try { Dublaj.guncellemeKontrol(); } catch(e){} } }, 10 * 60 * 1000);
+</script>
+</body>
+</html>

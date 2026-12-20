@@ -1,0 +1,7 @@
+yap/
+test/
+*.apk
+*.idsig
+keys/
+docs/update-taslak.json
+__pycache__/
