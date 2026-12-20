@@ -10,6 +10,17 @@
 **Güncelleme imzası:** ECDSA P-256, özel anahtar `keys/guncelleme-ozel.pem`; açık anahtar
 `Guncelleme.ACIK_ANAHTAR_B64` içinde gömülü (SPKI base64 `MFkwEwYHKoZIzj0C…`).
 
+## Sürüm geçmişi
+
+- **1.0.0** (10000): ilk sürüm.
+- **1.0.1** (10001, 20 Aralık akşamı): **SRT ayrıştırıcı çökmesi düzeltildi.**
+  `PatternSyntaxException: Syntax error in regexp pattern near index 8` — `Srt.temizle` içindeki
+  `\{[^}]*}` deseninin kapanışı kaçışsızdı; Android'in ICU tabanlı regex'i tek başına `}` görünce
+  hata atıyor, masaüstü JVM atmıyor (bu yüzden JVM testleri yakalamadı). Artık `\{[^}]*\}`.
+  Ayrıca `[müzik]`, `[kahkaha]`, `[applause]` gibi konuşulmayan etiketler TTS'e gitmiyor
+  (`Srt.sesDisiEtiket`, yalnız belirli kelimeler; `[müziğin]` korunur). `TestSrt` eklendi:
+  kullanıcının 71 KB'lık SRT'si → 943 cue → 407 grup. APK sha256 `1753b3ba…`.
+
 ## GitHub yapısı
 
 | Öğe | Değer |
@@ -65,6 +76,8 @@ python3 tools/yayinla.py --model            # (bir kez) modeli model-v1 release'
 
 ## Tuzaklar
 
+- **Android regex (ICU) ≠ masaüstü JVM:** desende kaçışsız kapanış `}` (ör. `\{[^}]*}`) Android'de
+  `PatternSyntaxException` atar. Sınıf ya da `\{…\}` biçimi kullan. `[a-z]` içindeki `}` sorun değil.
 - Python `mdx_ayir.py`'de ISTFT normu iki kanal için iki kez toplanıyor; Java'da bir kez → ölçek
   farkı yok (testle doğrulandı).
 - `PcmDosya.ac()` başlığı parça parça tarar: ffmpeg'in yazdığı WAV'da `LIST` bloğu olabilir
@@ -77,5 +90,6 @@ python3 tools/yayinla.py --model            # (bir kez) modeli model-v1 release'
 ## Bekleyen
 
 - Cihazda test (media codec yolu, NNAPI yolu, MediaStore kaydı, ön plan servisi).
+- 1.0.0 → 1.0.1: cihazda 1.0.0 kurulu kullanıcı uygulamayı açınca kapı kilitlenir, "İndir" tarayıcıyı açar.
 - NNAPI gerçekten hız veriyor mu ölçülecek (log yok; istenirse `Mdx.ac` sonucu UI'ya yazdırılabilir).
 - İsteğe bağlı: otomatik altyazı (ASR), çoklu ses/karakter ataması, altyazıyı videodan çıkarma.
