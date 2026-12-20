@@ -152,7 +152,7 @@ def main() -> int:
         calistir(["git", "commit", "-m", f"sürüm {ad} (kod {kod})"])
     except subprocess.CalledProcessError:
         print("(yeni commit yok)")
-    calistir(["git", "push", "origin", "HEAD:main"])
+    calistir(["git", "push", f"https://{jeton_oku()}@github.com/{REPO}.git", "HEAD:main"])
     print("tamam: v" + ad)
     return 0
 

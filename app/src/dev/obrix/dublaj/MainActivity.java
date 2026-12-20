@@ -350,7 +350,7 @@ public final class MainActivity extends Activity {
                 s.put(MediaStore.Video.Media.IS_PENDING, 0);
                 getContentResolver().update(uri, s, null, null);
             }
-            kasa.sonCiktiYaz("content://" + uri.getEncodedAuthority() + uri.getEncodedPath());
+            kasa.sonCiktiYaz(uri.toString());
             return uri.toString();
         } catch (Exception e) {
             return "hata: " + e.getMessage();
