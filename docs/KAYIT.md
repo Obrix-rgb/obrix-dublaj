@@ -20,12 +20,30 @@
   Ayrıca `[müzik]`, `[kahkaha]`, `[applause]` gibi konuşulmayan etiketler TTS'e gitmiyor
   (`Srt.sesDisiEtiket`, yalnız belirli kelimeler; `[müziğin]` korunur). `TestSrt` eklendi:
   kullanıcının 71 KB'lık SRT'si → 943 cue → 407 grup. APK sha256 `1753b3ba…`.
+- **1.0.2** (10002, 20 Aralık akşamı, sha256 `bfb84ca6…`):
+  - **DÜZELTME:** ayırma başlarken `NoClassDefFoundError: ai/onnxruntime/OrtEnvironment` —
+    ONNX Runtime sınıfları (AAR'ın `classes.jar`'ı) d8 girişine eklenmemişti. `build.sh` artık
+    `yap/ort/classes.jar`'ı dex'e katıyor + kapı: `strings yap/dex/*.dex | grep Lai/onnxruntime/OrtEnvironment;`.
+  - **YENİ: her karaktere farklı ses** — `Konusmacilar.java`: grup başına F0 medyanı (2048'lik kare,
+    otokorelasyon lag 116–630, oktav düzeltmesi), sıfır geçişi oranı, seslilik; z-skor + k-ortalamalar
+    (k=1..4, siluet − 0.04·(k−1), küçük küme < max(2, %5) reddi) → kümeler; sonra **birleştirme**: özellik
+    uzayında merkez uzaklığı < 0.60 olan kümeler birleşir (yalnız F0 oranına bakmak yanlış: 145/131 Hz
+    iki ayrı erkek sesi olabilir, d≈3). Cinsiyet: küme medyan F0 ≥ 165 Hz → kadın.
+  - Ses tasarımı: 6 erkek + 6 kadın tarifi (`ERKEK[][]`, `KADIN[][]`), kümeye sırayla farklı tarif +
+    tohum (1000 + 137·k). TTS çağrısı artık `(tarif, tohum)` alır.
+  - **Sıra değişti:** ayırma artık TTS'ten önce (konuşmacı analizi temiz konuşmayı kullanıyor);
+    `tts/.imza` (ses ataması özeti) değişirse eski g TTS önbelleği silinir.
+  - Ayarlar: `karakter` ve `cinsiyet` (varsayılan 1). `dilEki` artık Dublaj'da tarife ekleniyor.
+  - Ölçüm: VoxCPM2 aynı metinle tarife göre medyan F0 → derin erkek 118 Hz, kadın 211 Hz, genç erkek 148 Hz.
+    18 gruplu 3 sesli montaj → 3 konuşmacı doğru; tek anlatıcı podcast (240 sn, 60 grup) → 1 konuşmacı;
+    sentetik 3 ses → 3 küme; 6 gruplu mikro montaj → 2 küme (az örnek sınırı).
 
 ## GitHub yapısı
 
 | Öğe | Değer |
 |---|---|
-| Release `v1.0.0` | `ObrixDublaj-1.0.0.apk` + `update.json` |
+| Release `v1.0.2` | `ObrixDublaj-1.0.2.apk` + `update.json` (güncel) |
+| Release `v1.0.1`, `v1.0.0` | önceki APK'lar |
 | Release `model-v1` (prerelease) | `UVR-MDX-NET-Inst_HQ_3.onnx` (66.759.214 bayt, sha256 `317554b07fe1ea5279a77f2b1520a41ea4b93432560c4ffd08792c30fddf9adc`) |
 | `main/update.json` | imzalı (DUBLAJ-UPDATE-V1) — uygulama güncelleme kapısının kaynağı |
 

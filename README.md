@@ -5,6 +5,7 @@ Video + altyazı (`.srt`) alıp videoyu **seçilen dile dublajlayan** Android uy
 - Seslendirme: **Evren.ai** (Örn. `voxcpm2`, OpenAI uyumlu `/v1/audio/speech`) — API anahtarını **sen girersin**, uygulamaya gömülü değildir.
 - Arka plan: isteğe bağlı olarak **MDX-Net** (`UVR-MDX-NET-Inst_HQ_3`) cihaz üstünde konuşmayı ayırır; müzik/efektler videoda kalır (model ilk kullanımda indirilir, ~67 MB, SHA-256 doğrulamalı).
 - Ayırma mümkünse **GPU/NNAPI** ile (Android NNAPI EP) hızlandırılır; desteklenmezse XNNPACK/CPU'ya düşer.
+- **Her karaktere farklı ses**: cümlelerin ses perdesi (F0), parlaklığı ve sesliliği kümelenerek konuşmacılar ayrılır; her konuşmacıya ayrı VoxCPM2 ses tasarımı (tarif + tohum) verilir. **Cinsiyete göre**: medyan F0 ≥ 165 Hz kadın, altı erkek sesi. Ayarlardan kapatılabilir.
 - Zamanlama: TTS parçaları altyazı zamanlarına oturtulur, sığmayanlar `atempo` (perde koruyan, WSOLA) ile en çok 1.30× sıkıştırılır.
 - Görüntü **yeniden kodlanmaz** (`-c:v copy` mantığı, MediaMuxer): video akışı aynen kopyalanır, yalnız ses AAC 192 kbps olarak yeniden yazılır.
 - Çıktı: `Movies/ObrixDublaj/<video adı> - dublaj.mp4`.
