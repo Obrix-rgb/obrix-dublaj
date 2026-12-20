@@ -147,9 +147,10 @@ def main() -> int:
     varlik_yukle(release_id, KOK / "update.json")
 
     # depoya it
-    calistir(["git", "add", "-A"])
+    calistir(["git", "-c", "user.email=obrix@example.com", "-c", "user.name=Obrix", "add", "-A"])
     try:
-        calistir(["git", "commit", "-m", f"sürüm {ad} (kod {kod})"])
+        calistir(["git", "-c", "user.email=obrix@example.com", "-c", "user.name=Obrix",
+                  "commit", "-m", f"sürüm {ad} (kod {kod})"])
     except subprocess.CalledProcessError:
         print("(yeni commit yok)")
     calistir(["git", "push", f"https://{jeton_oku()}@github.com/{REPO}.git", "HEAD:main"])
