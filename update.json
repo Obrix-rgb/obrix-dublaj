@@ -1,0 +1,11 @@
+{
+  "surum": 1,
+  "kod": 10000,
+  "ad": "1.0.0",
+  "url": "https://github.com/Obrix-rgb/obrix-dublaj/releases/download/v1.0.0/ObrixDublaj-1.0.0.apk",
+  "sha256": "ce75cbed2d10d76ffec1397112e9c2d69cc469de71990c279ec14b81968ba55c",
+  "zorunlu": true,
+  "yayin": "2026-12-20",
+  "notlar": "• Video + SRT altyazı → seçilen dile dublaj (Evren.ai VoxCPM2; API anahtarını kullanıcı girer, uygulamaya gömülü değil).\n• Arka plan koruma: cihaz üstü MDX-Net (UVR-MDX-NET-Inst_HQ_3) konuşma/arka plan ayrımı; NNAPI/GPU hızlandırma denenir, olmazsa XNNPACK/CPU.\n• Hızlı ayırma: yalnız konuşma bölgeleri ayrılır (çok daha hızlı).\n• Otomatik zamanlama + WSOLA tempo sıkıştırma (en çok 1.30×), ses seviyesi eşitleme, konuşma sırasında arka plan −3 dB.\n• Görüntü yeniden kodlanmadan kopyalanır (MediaMuxer), ses AAC 192 kbps.\n• Zorunlu güncelleme kapısı: imzalı update.json; 'İndir' APK'yı tarayıcıda açar, kurulumu kullanıcı yapar.",
+  "imza": "MEQCIDhyuBMIlSApi1h+nuvgVFnMCCW5wX7SPy1xWRr3t0oMAiAlJdtdUVOSo9tAv2X7xvpXlE2WsxlN7TWLw5jytF/ztw=="
+}
