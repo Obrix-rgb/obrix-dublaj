@@ -73,10 +73,38 @@ public final class Srt {
 
     private static String temizle(String t) {
         t = t.replaceAll("<[^>]*>", " ");
-        t = t.replaceAll("\\{[^}]*}", " ");
+        // NOT: kapanış süslü parantezi de kaçışlı olmalı — Android'in ICU tabanlı regex'i
+        // tek başına "}" görünce PatternSyntaxException atıyor (masaüstü JVM atmıyor).
+        t = t.replaceAll("\\{[^}]*\\}", " ");
+        t = sesDisiEtiket(t);
         t = t.replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">").replace("&nbsp;", " ")
                 .replace("&quot;", "\"").replace("&#39;", "'");
         return t.replaceAll("\\s+", " ").trim();
+    }
+
+    private static final java.util.Set<String> SES_DISI = new java.util.HashSet<>(java.util.Arrays.asList(
+            "müzik", "muzik", "music", "kahkaha", "gülüş", "laugh", "laughter", "inleyerek", "inleme",
+            "alkış", "applause", "sessiz", "silence", "sessizlik", "__", "_", "…", "..."));
+
+    /** [müzik], [kahkaha], [applause] gibi konuşulmayan etiketleri atar; [müziğin] gibi kelimeler kalır. */
+    static String sesDisiEtiket(String t) {
+        StringBuilder sb = new StringBuilder();
+        int i = 0;
+        while (i < t.length()) {
+            char c = t.charAt(i);
+            int kapanis = c == '[' ? t.indexOf(']', i + 1) : -1;
+            if (kapanis > i) {
+                String ic = t.substring(i + 1, kapanis).trim().toLowerCase(java.util.Locale.ROOT);
+                if (SES_DISI.contains(ic)) {
+                    sb.append(' ');
+                    i = kapanis + 1;
+                    continue;
+                }
+            }
+            sb.append(c);
+            i++;
+        }
+        return sb.toString();
     }
 
     /**
